@@ -17,12 +17,12 @@
   the iteration process.
 -->
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]  
+**Language/Version**: [e.g., Java 17+ or project baseline]
+**Primary Dependencies**: [e.g., Gradle, Serenity BDD, Cucumber, Screenplay REST]
+**Storage**: [e.g., external API data, generated fixtures, files, or N/A]
+**Testing**: [e.g., Gradle test task with Serenity BDD, Cucumber, Screenplay REST]
+**Target Platform**: [e.g., local JVM, CI runner, target API environments]
+**Project Type**: [API automation suite]
 **Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
 **Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
 **Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
@@ -31,7 +31,11 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- [ ] Gherkin scenarios are written in business language and validate observable outcomes.
+- [ ] Scenarios are independently executable and deterministic, with isolated data and no order dependency.
+- [ ] Responsibilities are assigned cleanly across Screenplay abilities, tasks, interactions, questions, and step definitions.
+- [ ] Assertions target public behavior and business outcomes, not brittle implementation details.
+- [ ] Test data, environment configuration, and Serenity reporting impacts are explicitly planned.
 
 ## Project Structure
 
@@ -56,43 +60,28 @@ specs/[###-feature]/
 -->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
+build.gradle[.kts]
+gradle.properties
+serenity.conf or serenity.properties
 src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+└── test/
+    ├── java/
+    │   └── [package]/
+    │       ├── abilities/
+    │       ├── interactions/
+    │       ├── tasks/
+    │       ├── questions/
+    │       ├── stepdefinitions/
+    │       ├── models/
+    │       └── runners/
+    └── resources/
+        ├── features/
+        ├── testdata/
+        └── [supporting config files]
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: [Document the selected package structure, feature file
+layout, and configuration files used by this automation suite]
 
 ## Complexity Tracking
 
