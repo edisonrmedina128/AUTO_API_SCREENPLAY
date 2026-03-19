@@ -1,0 +1,13 @@
+{
+  "tableNumber": "T-API-01",
+  "products": [
+    {
+      "name": "Coca Cola",
+      "type": "DRINK"
+    },
+    {
+      "name": "Pizza",
+      "type": "HOT_DISH"
+    }
+  ]
+}

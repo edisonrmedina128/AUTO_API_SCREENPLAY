@@ -1,0 +1,56 @@
+buildscript {
+    repositories {
+        mavenLocal()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.serenity-bdd:serenity-gradle-plugin:2.6.0'
+    }
+}
+
+plugins {
+    id 'java'
+}
+
+apply plugin: 'net.serenity-bdd.aggregator'
+
+group = 'com.foodtech.automation'
+version = '1.0.0-SNAPSHOT'
+
+ext {
+    serenityVersion = '2.6.0'
+    restAssuredVersion = '4.5.0'
+    jacksonVersion = '2.15.2'
+    junitVersion = '4.13.2'
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+dependencies {
+    testImplementation "net.serenity-bdd:serenity-core:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-screenplay:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-cucumber6:${serenityVersion}"
+    testImplementation "io.rest-assured:rest-assured:${restAssuredVersion}"
+    testImplementation "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
+    testImplementation "junit:junit:${junitVersion}"
+    testImplementation "org.hamcrest:hamcrest:2.2"
+}
+
+test {
+    systemProperty 'environment', System.getProperty('environment', 'local')
+    systemProperty 'cucumber.filter.tags', System.getProperty('cucumber.filter.tags', '@order-lifecycle')
+    finalizedBy aggregate
+}
