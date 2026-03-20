@@ -5,6 +5,12 @@
 **Status**: Draft
 **Input**: User description: "Validate the existing FoodTech Kitchen Services order flow through a baseline automated scenario that proves behavior from authenticated access through active preparation, with clear business outcomes and traceable execution evidence."
 
+## Clarifications
+
+### Session 2026-03-19
+
+- Q: For the workshop baseline flow, which authentication strategy should the scenario use? → A: Reuse seeded operator account.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Validate an order entering preparation (Priority: P1)
@@ -17,11 +23,11 @@ trust the service's core order flow before expanding coverage.
 are the highest-value workflow already exposed by the current service. Proving
 this path gives immediate confidence in the service's core business behavior.
 
-**Independent Test**: This story can be tested independently by creating a new
-operator account or using an isolated pre-approved test account, authenticating,
-creating one mixed-item order, retrieving the resulting station tasks, starting
-one or more available tasks, and verifying the visible order status changes
-without depending on any other scenario.
+**Independent Test**: This story can be tested independently by signing in with
+the seeded operator account reserved for test execution, creating one mixed-item
+order, retrieving the resulting station tasks, starting one available task, and
+verifying the visible order status changes without depending on any other
+scenario.
 
 **Acceptance Scenarios**:
 
@@ -41,11 +47,15 @@ without depending on any other scenario.
 
 - Steps remain at the business level: authenticate, place order, view station
   work, begin preparation, and verify order status.
-- The scenario stays deterministic by using isolated account data, a fixed
-  product mix, and explicit verification after every business operation.
-- Observable outcomes include acceptance of registration or login, order
-  creation acknowledgement, station-specific task visibility, and order status
-  progression from pending to in preparation.
+- The workshop scenario uses the available public and protected operations in a
+  coherent sequence: sign in, create order, view station work, start one task,
+  and re-check order status.
+- The scenario stays deterministic by reusing the seeded operator account, a
+  fixed mixed order for one table, and explicit verification after every
+  business operation.
+- Observable outcomes include successful sign-in, order creation acknowledgement
+  with task count, station-specific task visibility, task movement into active
+  preparation, and order status progression from pending to in preparation.
 
 ### Edge Cases
 
@@ -55,6 +65,8 @@ without depending on any other scenario.
   requested items?
 - How does the system behave when an authenticated user requests station work
   for a station that has no tasks for the new order yet?
+- Which supported operations are used for the workshop flow when full CRUD is
+  not available, and how are repeated reads kept business meaningful?
 - If the service does not expose a public final-completion step, how does the
   scenario still prove a coherent and meaningful lifecycle using only supported
   operations?
@@ -67,8 +79,16 @@ without depending on any other scenario.
 
 - **FR-001**: The baseline scenario MUST authenticate a valid operator before
   performing any protected order or task operation.
+- **FR-001a**: The scenario MUST authenticate by signing in with the seeded
+  operator account reserved for repeatable workshop execution.
 - **FR-002**: The scenario MUST cover the creation of one order containing items
   that require work from at least two preparation stations.
+- **FR-002a**: The workshop flow MUST use only the operations publicly supported
+  by the service for this business path: create, view, and start preparation,
+  with repeated reads permitted when needed to confirm visible state changes.
+- **FR-002b**: The order resource MUST be the anchor of the business flow, with
+  station work and order-status checks used to confirm the order lifecycle after
+  creation.
 - **FR-003**: The system MUST confirm that the submitted order was accepted and
   that preparation work was created for the relevant stations.
 - **FR-004**: The scenario MUST retrieve the visible preparation work for each
@@ -86,6 +106,10 @@ without depending on any other scenario.
 - **FR-009**: The scenario MUST verify observable outcomes after each operation,
   including acceptance confirmations, returned business data, and visible state
   changes.
+- **FR-009a**: The scenario MUST assert, at minimum, a successful sign-in
+  result, order acceptance with task count, station task visibility, task
+  movement into active preparation, and order status progression from pending to
+  in preparation.
 - **FR-010**: The execution output MUST preserve traceability from each
   business-facing step to the evidence used to determine pass or fail.
 
@@ -105,9 +129,12 @@ without depending on any other scenario.
 ### Key Entities *(include if feature involves data)*
 
 - **Operator Account**: A user identity allowed to authenticate and invoke
-  protected order and task operations.
+  protected order and task operations. For the baseline workshop flow, this is
+  the seeded operator account reused across runs.
 - **Order Request**: The restaurant order being submitted, including a table
-  reference and a defined set of requested menu items.
+  reference and a defined set of requested menu items. For the baseline flow,
+  the order uses one stable mixed request with at least one drink and one hot
+  dish so more than one preparation station is involved.
 - **Station Task**: A unit of preparation work assigned to a kitchen station and
   tied to the created order.
 - **Order Status Snapshot**: The visible status of the order at a specific point
@@ -115,10 +142,13 @@ without depending on any other scenario.
 
 ## Assumptions
 
-- The existing service already exposes public sign-up or sign-in capabilities and
-  protected order and work-management operations for the baseline flow.
-- The target environment allows creation of isolated test identities, or it
-  provides a stable dedicated operator account reserved for automated checks.
+- The existing service already exposes public sign-in and protected order and
+  work-management operations for the baseline flow.
+- The target environment provides a stable seeded operator account reserved for
+  automated checks.
+- The supported business flow for the baseline workshop scenario is limited to a
+  sign-in plus create, read, and start-preparation sequence; repeated reads are
+  acceptable where they are the only public way to confirm lifecycle progress.
 - The current publicly supported lifecycle ends once the order can be shown as
   actively in preparation; final completion is outside the baseline scope unless
   a supported public operation becomes available.

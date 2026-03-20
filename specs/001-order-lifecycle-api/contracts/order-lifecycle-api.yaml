@@ -1,0 +1,205 @@
+openapi: 3.0.3
+info:
+  title: Baseline Order Lifecycle API Contract
+  version: 1.0.0
+  description: >
+    Public endpoints consumed by the workshop automation suite to validate the
+    order lifecycle from sign-in to active preparation.
+servers:
+  - url: http://localhost:8080
+    description: Local workshop backend
+security:
+  - BearerAuth: []
+paths:
+  /api/auth/login:
+    post:
+      summary: Authenticate the seeded operator
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+  /api/orders:
+    post:
+      summary: Create a mixed-item order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Order accepted and tasks created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateOrderResponse'
+        '400':
+          description: Invalid order payload
+  /api/tasks/station/{station}:
+    get:
+      summary: Get tasks visible for one station
+      parameters:
+        - name: station
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [BAR, HOT_KITCHEN, COLD_KITCHEN]
+      responses:
+        '200':
+          description: Station task list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaskResponse'
+        '400':
+          description: Invalid station
+  /api/tasks/{id}/start:
+    patch:
+      summary: Start preparation for one task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Task moved to active preparation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+  /api/orders/{orderId}/status:
+    get:
+      summary: Get the visible order status
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Aggregate order status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderStatusResponse'
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LoginRequest:
+      type: object
+      required: [identifier, password]
+      properties:
+        identifier:
+          type: string
+          example: jdoe@example.com
+        password:
+          type: string
+          example: abc123
+    LoginResponse:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    CreateOrderRequest:
+      type: object
+      required: [tableNumber, products]
+      properties:
+        tableNumber:
+          type: string
+          example: WS-API-01
+        products:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ProductRequest'
+    ProductRequest:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+          example: Coca Cola
+        type:
+          type: string
+          enum: [DRINK, HOT_DISH, COLD_DISH]
+    CreateOrderResponse:
+      type: object
+      required: [tableNumber, tasksCreated, message]
+      properties:
+        tableNumber:
+          type: string
+        tasksCreated:
+          type: integer
+          example: 2
+        message:
+          type: string
+          example: Order processed successfully
+    TaskResponse:
+      type: object
+      required:
+        [id, orderId, station, tableNumber, products, createdAt, status]
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderId:
+          type: integer
+          format: int64
+        station:
+          type: string
+          enum: [BAR, HOT_KITCHEN, COLD_KITCHEN]
+        tableNumber:
+          type: string
+        products:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: string
+        createdAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [PENDING, IN_PREPARATION, COMPLETED]
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+    OrderStatusResponse:
+      type: object
+      required: [orderId, status]
+      properties:
+        orderId:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, IN_PREPARATION, COMPLETED]
